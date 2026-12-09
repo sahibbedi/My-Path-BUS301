@@ -8,6 +8,7 @@ import {
   useDeleteJourneyStep,
   useListMajorComparisons,
   useGetStudentProfile,
+  useCreateAdvisorNote,
   getListJourneyStepsQueryKey,
   getGetJourneySummaryQueryKey,
   getGetAdvisorHandoffQueryKey,
@@ -27,8 +28,10 @@ import {
   ChevronDown,
   Info,
   Scale,
+  PenLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -46,6 +49,58 @@ import { StepDialog } from "@/components/step-dialog";
 import { STAGES, stageLabel, formatDate, PATHWAYS, type StageKey } from "@/lib/meta";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+
+const FOUR_YEAR_ARC: {
+  year: string;
+  match: string;
+  focus: string;
+  pill: string;
+  pillTone: "orange" | "navy";
+  bg: string;
+  text: string;
+  targetStage: StageKey;
+}[] = [
+  {
+    year: "First year",
+    match: "freshman",
+    focus: "Explores interests, clubs, and communities",
+    pill: "Pathway Communities",
+    pillTone: "orange",
+    bg: "bg-[#AFC7DB]/45 border-[#AFC7DB]",
+    text: "text-[#13294B]",
+    targetStage: "discover",
+  },
+  {
+    year: "Sophomore",
+    match: "sophomore",
+    focus: "Compares majors and talks with students in them",
+    pill: "Navigator + Communities",
+    pillTone: "navy",
+    bg: "bg-[#849BC1]/35 border-[#849BC1]",
+    text: "text-[#13294B]",
+    targetStage: "decide",
+  },
+  {
+    year: "Junior",
+    match: "junior",
+    focus: "Finds experiences and connects them to goals",
+    pill: "Journey Navigator",
+    pillTone: "navy",
+    bg: "bg-[#4B6AA2] border-[#4B6AA2]",
+    text: "text-white",
+    targetStage: "engage",
+  },
+  {
+    year: "Senior",
+    match: "senior",
+    focus: "Reflects, communicates skills, connects with alumni",
+    pill: "Communities + portfolio",
+    pillTone: "orange",
+    bg: "bg-[#13294B] border-[#13294B]",
+    text: "text-white",
+    targetStage: "communicate",
+  },
+];
 
 export default function JourneyPage() {
   const summary = useGetJourneySummary();
@@ -71,12 +126,12 @@ export default function JourneyPage() {
     <div>
       <IllinoisHero
         title={profile ? `Personalized Journey Navigator — ${profile.name.split(" ")[0]}` : "Personalized Journey Navigator"}
-        subtitle="Three to five timely next steps across your Illinois experience, linked directly to UIUC systems."
+        subtitle="A campus-wide navigation and connection layer above UIUC's existing systems — clear next steps without replacing advising."
         action={
           <Button
             onClick={() => setAddOpen(true)}
             data-testid="button-add-step"
-            className="h-10 rounded bg-[#E84A27] px-5 font-display text-sm font-bold text-white hover:bg-[#cf3f1e]"
+            className="h-10 rounded bg-[#FF552E] px-5 font-display text-sm font-bold text-white hover:bg-[#e04722]"
           >
             <Plus className="mr-1.5 h-4 w-4" />
             Add a step
@@ -88,7 +143,7 @@ export default function JourneyPage() {
 
       {/* Official Illinois Blue Metric Tiles */}
       {summary.isLoading ? (
-        <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24 w-full rounded" />
           ))}
@@ -96,7 +151,7 @@ export default function JourneyPage() {
       ) : summary.isError || !summary.data ? (
         <ErrorState onRetry={() => summary.refetch()} what="your journey summary" />
       ) : (
-        <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat label="Active next steps" sublabel="Across all 6 stages" value={summary.data.totalActive} tone="illinois" />
           <Stat label="Milestones completed" sublabel="Verified progress" value={summary.data.totalCompleted} tone="illinois" />
           <Stat label="Upcoming deadlines" sublabel="Synced to academic calendar" value={summary.data.upcomingDeadlinesCount} tone="illinois" />
@@ -104,16 +159,19 @@ export default function JourneyPage() {
         </div>
       )}
 
-      {/* Signature 3-Column Gies Layout: Left Stage Navigation | Center Next Steps | Right Context & Alerts */}
-      <div className="grid gap-8 lg:grid-cols-[230px_1fr_290px]">
-        {/* Left Gies-Style Section Menu */}
+      {/* Slide 29: Four-Year Continuity Strip showing Navigator + Communities together */}
+      <FourYearStrip classYear={profile?.classYear ?? ""} onSelectStage={setStage} />
+
+      {/* 3-Column Institutional Layout: Left Stage Navigation | Center Next Steps | Right Context & Alerts */}
+      <div className="mt-7 grid gap-8 lg:grid-cols-[230px_1fr_290px]">
+        {/* Left Section Menu */}
         <aside aria-label="Journey stages">
-          <div className="border-t-2 border-[#13294B] bg-[#F3F4F6] px-4 py-3">
+          <div className="border-t-2 border-[#13294B] bg-[#E8E9EB] px-4 py-3">
             <p className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#13294B]">
               Six-Stage Journey
             </p>
           </div>
-          <nav className="divide-y divide-[#E2E8F0] border-b border-[#E2E8F0]">
+          <nav className="divide-y divide-[#DDDEDE] border-b border-[#DDDEDE]">
             {STAGES.map((st, idx) => {
               const d = summary.data?.stages.find((s) => s.stage === st.key);
               const isSel = stage === st.key;
@@ -126,12 +184,12 @@ export default function JourneyPage() {
                   className={cn(
                     "flex w-full items-center justify-between px-3 py-3 text-left text-sm transition-colors",
                     isSel
-                      ? "bg-[#F8FAFC] font-bold text-[#E84A27]"
-                      : "font-semibold text-[#13294B] hover:bg-[#F8FAFC]",
+                      ? "bg-[#E8E9EB]/50 font-bold text-[#FF552E]"
+                      : "font-semibold text-[#13294B] hover:bg-[#E8E9EB]/35",
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    <span className={cn("text-xs", isSel ? "text-[#E84A27]" : "text-transparent")} aria-hidden>
+                    <span className={cn("text-xs", isSel ? "text-[#FF552E]" : "text-transparent")} aria-hidden>
                       ▸
                     </span>
                     <span>
@@ -140,12 +198,12 @@ export default function JourneyPage() {
                   </span>
                   <span className="flex items-center gap-1.5">
                     {isCur && (
-                      <span className="rounded bg-[#E84A27] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                      <span className="rounded bg-[#FF552E] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                         Now
                       </span>
                     )}
                     {d && (
-                      <span className="text-xs font-normal tabular-nums text-[#64748B]">
+                      <span className="text-xs font-normal tabular-nums text-[#4B6AA2]">
                         {d.activeSteps}
                       </span>
                     )}
@@ -156,19 +214,19 @@ export default function JourneyPage() {
           </nav>
 
           {/* Secondary utility trigger: Major Comparison */}
-          <div className="mt-5 border border-[#D4DBE3] bg-[#F8F9FA] p-4">
+          <div className="mt-5 border border-[#D2D2D2] bg-[#E8E9EB]/35 p-4">
             <p className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#13294B]">
-              Degree Audit Tool
+              Major Comparison
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-              Compare overlapping requirements across two Illinois majors.
+            <p className="mt-1 text-xs leading-relaxed text-[#4B6AA2]">
+              Compare overlapping requirements across two Illinois majors using Degree Audit data.
             </p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowCompare((v) => !v)}
               data-testid="button-toggle-compare"
-              className="mt-3 w-full justify-center rounded border-[#13294B] text-xs font-bold text-[#13294B] hover:bg-[#13294B] hover:text-white"
+              className="mt-3 w-full justify-center rounded border-[#13294B] bg-white text-xs font-bold text-[#13294B] hover:bg-[#13294B] hover:text-white"
             >
               <Scale className="mr-1.5 h-3.5 w-3.5" />
               {showCompare ? "Hide comparison" : "Compare two majors"}
@@ -178,18 +236,18 @@ export default function JourneyPage() {
 
         {/* Center Primary Content: 3–5 Timely Next Steps */}
         <section>
-          <div className="mb-4 border-b border-[#E2E8F0] pb-3">
+          <div className="mb-4 border-b border-[#DDDEDE] pb-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#13294B]">
                 {stage ? `${stageLabel(stage)}: Next Steps` : "Next Steps"}
               </h2>
               {stageMeta && (
-                <span className="text-xs font-medium text-[#64748B]">
+                <span className="text-xs font-semibold text-[#4B6AA2]">
                   {stageMeta.connectedSystems.join(" · ")}
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-[#475569]">
+            <p className="mt-1 text-sm text-[#4B6AA2]">
               {stageMeta?.question ?? STAGES.find((s) => s.key === stage)?.question}
             </p>
           </div>
@@ -225,9 +283,12 @@ export default function JourneyPage() {
             </ol>
           )}
 
+          {/* Tier 2 Guided Reflection Prompt when viewing Reflect or Communicate */}
+          {(stage === "reflect" || stage === "communicate") && <GuidedReflectionPrompt stage={stage} />}
+
           {snoozed.length > 0 && (
             <div className="mt-7">
-              <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#4B6AA2]">
                 Snoozed ({snoozed.length})
               </h3>
               <ol className="space-y-2">
@@ -242,7 +303,7 @@ export default function JourneyPage() {
             <div className="mt-7">
               <button
                 onClick={() => setShowDone((v) => !v)}
-                className="mb-2.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#0D9488]"
+                className="mb-2.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#1E3877]"
                 data-testid="button-toggle-completed"
               >
                 Completed ({done.length})
@@ -261,22 +322,22 @@ export default function JourneyPage() {
           {showCompare && <MajorCompare />}
         </section>
 
-        {/* Right Sidebar: Early-Alert Signals & Advisor Handoff (Gies Right-Rail Form/Card Pattern) */}
+        {/* Right Sidebar: Early-Alert Signals & Advisor Handoff */}
         <aside className="space-y-5">
           <AlertsPanel loading={summary.isLoading} alerts={summary.data?.earlyAlerts ?? []} />
 
-          <div className="border-t-4 border-[#13294B] bg-[#F3F4F6] p-5">
+          <div className="border-t-4 border-[#13294B] bg-[#E8E9EB]/55 p-5">
             <p className="font-display text-sm font-bold text-[#13294B]">
               Preparing for an advising check-in?
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#13294B]/80">
               Your handoff brief bundles your current stage, open uncertainties, and completed steps for{" "}
-              <span className="font-semibold text-[#13294B]">{profile?.advisorName ?? "your advisor"}</span>.
+              <span className="font-bold text-[#13294B]">{profile?.advisorName ?? "your advisor"}</span>.
             </p>
             <Link
               href="/connections"
               data-testid="link-handoff"
-              className="mt-4 inline-flex w-full items-center justify-center rounded bg-[#E84A27] px-4 py-2.5 font-display text-xs font-bold text-white hover:bg-[#cf3f1e] transition-colors"
+              className="mt-4 inline-flex w-full items-center justify-center rounded bg-[#FF552E] px-4 py-2.5 font-display text-xs font-bold text-white hover:bg-[#e04722] transition-colors"
             >
               Open Advisor Handoff
             </Link>
@@ -285,6 +346,121 @@ export default function JourneyPage() {
       </div>
 
       <StepDialog open={addOpen} onOpenChange={setAddOpen} prefill={stage ? { stage } : undefined} />
+    </div>
+  );
+}
+
+function FourYearStrip({ classYear, onSelectStage }: { classYear: string; onSelectStage: (s: StageKey) => void }) {
+  const lower = classYear.toLowerCase();
+  return (
+    <section aria-label="Four-year Illinois continuity" className="border border-[#D2D2D2] bg-white p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-display text-xs font-bold uppercase tracking-[0.1em] text-[#13294B]">
+          Four-Year Continuity · How Navigator &amp; Communities Work Together
+        </p>
+        <span className="text-xs text-[#4B6AA2]">Click a year to jump to its focus stage</span>
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {FOUR_YEAR_ARC.map((item) => {
+          const isCurrent = lower.includes(item.match);
+          return (
+            <button
+              key={item.year}
+              onClick={() => onSelectStage(item.targetStage)}
+              data-testid={`button-year-${item.match}`}
+              className={cn(
+                "flex flex-col justify-between border p-3 text-left transition-all hover:opacity-95",
+                item.bg,
+                item.text,
+                isCurrent && "ring-2 ring-[#FF552E] ring-offset-1",
+              )}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-extrabold">{item.year}</span>
+                  {isCurrent && (
+                    <span className="rounded bg-[#FF552E] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                      You
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs leading-snug opacity-90">{item.focus}</p>
+              </div>
+              <span
+                className={cn(
+                  "mt-3 inline-block w-fit rounded px-2 py-0.5 text-[11px] font-bold text-white",
+                  item.pillTone === "orange" ? "bg-[#FF552E]" : "bg-[#13294B]",
+                )}
+              >
+                {item.pill}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function GuidedReflectionPrompt({ stage }: { stage: StageKey }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const create = useCreateAdvisorNote();
+  const [text, setText] = useState("");
+  const prompt =
+    stage === "reflect"
+      ? "What did a recent course, club, or conversation teach you about what you want to keep exploring?"
+      : "Which project or campus experience best demonstrates your strengths to an employer or grad program?";
+
+  const saveReflection = () => {
+    if (!text.trim()) return;
+    create.mutate(
+      {
+        data: {
+          topic: stage === "reflect" ? "Guided reflection note" : "Skills & story draft",
+          details: text.trim(),
+          linkedStage: stage,
+        },
+      },
+      {
+        onSuccess: () => {
+          qc.invalidateQueries({ queryKey: getGetAdvisorHandoffQueryKey() });
+          setText("");
+          toast({ title: "Saved to your advising & reflection log" });
+        },
+        onError: () => toast({ title: "Could not save reflection", variant: "destructive" }),
+      },
+    );
+  };
+
+  return (
+    <div className="mt-6 border border-[#AFC7DB] bg-[#AFC7DB]/15 p-4">
+      <div className="flex items-center gap-2">
+        <PenLine className="h-4 w-4 text-[#1E3877]" />
+        <p className="font-display text-xs font-bold uppercase tracking-wider text-[#13294B]">
+          Guided Reflection Prompt
+        </p>
+      </div>
+      <p className="mt-1 text-sm font-semibold text-[#13294B]">{prompt}</p>
+      <Textarea
+        rows={2}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Jot a short takeaway — saved to your Advisor Handoff log so you can revisit it anytime."
+        className="mt-2.5 bg-white text-sm"
+        data-testid="input-guided-reflection"
+      />
+      <div className="mt-2.5 flex justify-end">
+        <Button
+          size="sm"
+          onClick={saveReflection}
+          disabled={!text.trim() || create.isPending}
+          data-testid="button-save-reflection"
+          className="bg-[#1E3877] text-white hover:bg-[#13294B]"
+        >
+          {create.isPending ? "Saving..." : "Save to Reflection Log"}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -337,13 +513,13 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
   if (compact) {
     return (
       <li
-        className="flex items-center gap-3 rounded border border-[#D4DBE3] bg-[#F8F9FA] px-4 py-2.5"
+        className="flex items-center gap-3 rounded border border-[#D2D2D2] bg-[#E8E9EB]/35 px-4 py-2.5"
         data-testid={`row-step-${step.id}`}
       >
         <span
           className={cn(
             "flex h-6 w-6 shrink-0 items-center justify-center rounded",
-            step.status === "completed" ? "bg-[#0D9488] text-white" : "bg-[#E2E8F0] text-[#475569]",
+            step.status === "completed" ? "bg-[#1E3877] text-white" : "bg-[#DDDEDE] text-[#4B6AA2]",
           )}
         >
           {step.status === "completed" ? <Check className="h-3.5 w-3.5" /> : <AlarmClockOff className="h-3.5 w-3.5" />}
@@ -351,7 +527,7 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
         <span
           className={cn(
             "flex-1 text-sm",
-            step.status === "completed" ? "text-[#64748B] line-through" : "font-medium text-[#13294B]",
+            step.status === "completed" ? "text-[#4B6AA2] line-through" : "font-semibold text-[#13294B]",
           )}
         >
           {step.title}
@@ -374,7 +550,7 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
     <li
       className={cn(
         "rise rounded border bg-white p-5 transition-all",
-        isDone ? "border-[#0D9488]/50 opacity-70" : "border-[#D4DBE3] hover:border-[#13294B]/45",
+        isDone ? "border-[#1E3877]/50 opacity-70" : "border-[#D2D2D2] hover:border-[#13294B]/55",
       )}
       style={{ animationDelay: `${(index ?? 0) * 50}ms` }}
       data-testid={`card-step-${step.id}`}
@@ -388,8 +564,8 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
           className={cn(
             "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 transition-all",
             isDone
-              ? "pop border-[#0D9488] bg-[#0D9488] text-white"
-              : "border-[#94A3B8] text-transparent hover:border-[#0D9488] hover:text-[#0D9488]",
+              ? "pop border-[#1E3877] bg-[#1E3877] text-white"
+              : "border-[#849BC1] text-transparent hover:border-[#1E3877] hover:text-[#1E3877]",
           )}
         >
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -397,15 +573,15 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-display font-bold text-[#E84A27]">STEP {index}</span>
-            <span className="text-[#94A3B8]">·</span>
-            <span className="capitalize text-[#475569]">{step.category}</span>
+            <span className="font-display font-extrabold text-[#FF552E]">STEP {index}</span>
+            <span className="text-[#849BC1]">·</span>
+            <span className="capitalize text-[#4B6AA2]">{step.category}</span>
             {step.relatedPathwaySlug && (
               <>
-                <span className="text-[#94A3B8]">·</span>
+                <span className="text-[#849BC1]">·</span>
                 <Link
                   href={`/communities/${step.relatedPathwaySlug}`}
-                  className="font-semibold text-[#1D58A7] underline-offset-2 hover:underline"
+                  className="font-bold text-[#1E3877] underline-offset-2 hover:underline"
                 >
                   {PATHWAYS[step.relatedPathwaySlug] ?? step.relatedPathwaySlug}
                 </Link>
@@ -413,34 +589,34 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
             )}
           </div>
 
-          <h3 className={cn("font-display mt-1 text-base font-bold leading-snug text-[#13294B]", isDone && "line-through")}>
+          <h3 className={cn("font-display mt-1 text-base font-extrabold leading-snug text-[#13294B]", isDone && "line-through")}>
             {step.title}
           </h3>
 
-          <p className="mt-2 border-l-2 border-[#E84A27] bg-[#F8F9FA] px-3 py-2 text-sm text-[#13294B]/90">
+          <p className="mt-2 border-l-2 border-[#FF552E] bg-[#E8E9EB]/45 px-3 py-2 text-sm text-[#13294B]">
             {step.whyFits}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#475569]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#4B6AA2]">
             <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 text-[#64748B]" />
+              <Clock className="h-3.5 w-3.5" />
               {step.timingLabel}
             </span>
             {step.deadline && (
-              <span className="flex items-center gap-1 font-semibold text-[#E84A27]">
+              <span className="flex items-center gap-1 font-bold text-[#FF552E]">
                 <CalendarClock className="h-3.5 w-3.5" />
                 Due {formatDate(step.deadline)}
               </span>
             )}
             {step.prerequisites && (
               <span className="flex items-center gap-1">
-                <Info className="h-3.5 w-3.5 text-[#64748B]" />
+                <Info className="h-3.5 w-3.5" />
                 {step.prerequisites}
               </span>
             )}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF0F3] pt-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E9EB] pt-3">
             <SystemBadge system={step.connectedSystem} label={step.systemActionLabel} />
             <div className="flex gap-1">
               <Button
@@ -449,7 +625,7 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
                 onClick={() => setStatus("snoozed")}
                 disabled={update.isPending}
                 data-testid={`button-snooze-${step.id}`}
-                className="text-xs text-[#475569] hover:text-[#13294B]"
+                className="text-xs text-[#4B6AA2] hover:text-[#13294B]"
               >
                 <AlarmClockOff className="mr-1 h-3.5 w-3.5" />
                 Snooze
@@ -458,7 +634,7 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-[#64748B] hover:text-destructive"
+                  className="text-[#4B6AA2] hover:text-destructive"
                   onClick={() => setConfirm(true)}
                   data-testid={`button-delete-${step.id}`}
                 >
@@ -475,7 +651,7 @@ function StepCard({ step, index, compact }: { step: JourneyStep; index?: number;
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this step?</AlertDialogTitle>
             <AlertDialogDescription>
-              "{step.title}" will be removed from your Journey. This can't be undone.
+              &ldquo;{step.title}&rdquo; will be removed from your Journey. This can&apos;t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -511,11 +687,11 @@ function AlertsPanel({
   loading: boolean;
 }) {
   const tone = (s: string) =>
-    s === "action" ? "bg-[#E84A27]" : s === "upcoming" ? "bg-[#D97706]" : "bg-[#1D58A7]";
+    s === "action" ? "bg-[#FF552E]" : s === "upcoming" ? "bg-[#4B6AA2]" : "bg-[#1E3877]";
   return (
-    <div className="border border-[#D4DBE3] bg-white">
-      <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F3F4F6] px-4 py-3">
-        <Bell className="h-4 w-4 text-[#E84A27]" />
+    <div className="border border-[#D2D2D2] bg-white">
+      <div className="flex items-center gap-2 border-b border-[#DDDEDE] bg-[#E8E9EB] px-4 py-3">
+        <Bell className="h-4 w-4 text-[#FF552E]" />
         <p className="font-display text-xs font-bold uppercase tracking-[0.08em] text-[#13294B]">
           Early-Alert Signals
         </p>
@@ -527,15 +703,15 @@ function AlertsPanel({
             <Skeleton className="h-12" />
           </div>
         ) : alerts.length === 0 ? (
-          <p className="text-xs text-[#475569]">Nothing flagged across connected systems.</p>
+          <p className="text-xs text-[#4B6AA2]">Nothing flagged across connected systems.</p>
         ) : (
-          <ul className="divide-y divide-[#EDF0F3]">
+          <ul className="divide-y divide-[#E8E9EB]">
             {alerts.map((a) => (
               <li key={a.id} className="flex gap-2.5 py-2.5 first:pt-0 last:pb-0" data-testid={`alert-${a.id}`}>
                 <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", tone(a.severity))} />
                 <div>
-                  <p className="text-xs font-semibold leading-snug text-[#13294B]">{a.title}</p>
-                  <p className="mt-0.5 text-[11px] text-[#64748B]">
+                  <p className="text-xs font-bold leading-snug text-[#13294B]">{a.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[#4B6AA2]">
                     {a.source} · {a.timing}
                   </p>
                 </div>
@@ -563,7 +739,7 @@ function MajorCompare() {
   return (
     <section className="mt-10 border-t-2 border-[#13294B] pt-6">
       <div className="mb-4">
-        <p className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#E84A27]">
+        <p className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#FF552E]">
           Degree Audit Comparison
         </p>
         <h2 className="font-display mt-1 text-xl font-extrabold text-[#13294B]">
@@ -586,7 +762,7 @@ function MajorCompare() {
             { v: a, set: setA, m: ma, k: "a" },
             { v: b, set: setB, m: mb, k: "b" },
           ].map((col) => (
-            <div key={col.k} className="rounded border border-[#D4DBE3] bg-[#F8F9FA] p-4">
+            <div key={col.k} className="rounded border border-[#D2D2D2] bg-[#E8E9EB]/35 p-4">
               <Select value={col.v} onValueChange={col.set}>
                 <SelectTrigger data-testid={`select-major-${col.k}`} className="bg-white">
                   <SelectValue placeholder="Choose a major" />
@@ -612,39 +788,39 @@ function MajorColumn({ m }: { m: MajorComparison }) {
   const pct = Math.round((m.completedOverlapCredits / m.totalCredits) * 100);
   return (
     <div className="mt-4" data-testid={`major-${m.id}`}>
-      <p className="text-xs font-medium text-[#64748B]">{m.college}</p>
+      <p className="text-xs font-semibold text-[#4B6AA2]">{m.college}</p>
       <div className="mt-2 flex items-end justify-between">
         <p className="font-display text-2xl font-extrabold tabular-nums text-[#13294B]">
           {m.completedOverlapCredits}
-          <span className="text-sm font-medium text-[#64748B]"> / {m.totalCredits} cr</span>
+          <span className="text-sm font-semibold text-[#4B6AA2]"> / {m.totalCredits} cr</span>
         </p>
-        <p className="text-xs font-bold text-[#0D9488]">{pct}% overlap</p>
+        <p className="text-xs font-bold text-[#1E3877]">{pct}% overlap</p>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden bg-[#E2E8F0]">
-        <div className="h-full bg-[#0D9488] transition-all duration-500" style={{ width: `${pct}%` }} />
+      <div className="mt-1.5 h-2 overflow-hidden bg-[#DDDEDE]">
+        <div className="h-full bg-[#1E3877] transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
       <dl className="mt-4 space-y-3 text-xs">
         <div>
-          <dt className="font-bold uppercase tracking-wider text-[#64748B]">Remaining core</dt>
+          <dt className="font-bold uppercase tracking-wider text-[#4B6AA2]">Remaining core</dt>
           <dd className="mt-1 flex flex-wrap gap-1.5">
             {m.remainingCoreCourses.map((c) => (
-              <span key={c} className="rounded border border-[#D4DBE3] bg-white px-2 py-0.5 font-mono text-[11px] text-[#13294B]">
+              <span key={c} className="rounded border border-[#D2D2D2] bg-white px-2 py-0.5 font-mono text-[11px] text-[#13294B]">
                 {c}
               </span>
             ))}
           </dd>
         </div>
         <div>
-          <dt className="font-bold uppercase tracking-wider text-[#64748B]">Key prerequisites</dt>
+          <dt className="font-bold uppercase tracking-wider text-[#4B6AA2]">Key prerequisites</dt>
           <dd className="mt-0.5 text-[#13294B]">{m.keyPrerequisites.join(" · ")}</dd>
         </div>
       </dl>
-      <p className="mt-3 border-l-2 border-[#E84A27] bg-white px-3 py-2 text-xs text-[#13294B]">
+      <p className="mt-3 border-l-2 border-[#FF552E] bg-white px-3 py-2 text-xs text-[#13294B]">
         {m.degreeAuditFitNote}
       </p>
       <Link
         href={`/communities/${m.relatedPathwaySlug}`}
-        className="mt-2.5 inline-block text-xs font-bold text-[#1D58A7] hover:underline"
+        className="mt-2.5 inline-block text-xs font-bold text-[#1E3877] hover:underline"
       >
         Meet people in {PATHWAYS[m.relatedPathwaySlug] ?? "this pathway"} →
       </Link>
