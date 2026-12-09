@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[#4B6AA2]">
-      <Link href="/" className="font-semibold text-[#1E3877] underline-offset-2 hover:underline">
+      <Link href="/welcome" className="font-semibold text-[#1E3877] underline-offset-2 hover:underline">
         Home
       </Link>
       {items.map((item) => (
@@ -35,15 +35,10 @@ export function IllinoisHero({
   subtitle?: string;
   action?: ReactNode;
 }) {
-  const heroSrc = `${import.meta.env.BASE_URL}images/gies-atrium.png`;
   return (
-    <section className="relative mb-5 overflow-hidden border border-[#D2D2D2] bg-[#13294B]">
-      <img
-        src={heroSrc}
-        alt="University of Illinois Urbana-Champaign campus building interior"
-        className="absolute inset-0 h-full w-full object-cover object-center"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#13294B]/80 via-[#13294B]/25 to-transparent" />
+    <section className="relative mb-5 overflow-hidden border border-[#D2D2D2] bg-gradient-to-br from-[#13294B] via-[#13294B] to-[#1E3877]">
+      <div aria-hidden="true" className="absolute -right-14 -top-20 h-64 w-64 rounded-full border-[24px] border-white/5 sm:right-8 sm:top-0 sm:h-72 sm:w-72" />
+      <div aria-hidden="true" className="absolute bottom-0 right-0 h-1.5 w-32 bg-[#FF552E] sm:w-48" />
       <div className="relative z-10 flex min-h-[175px] flex-wrap items-end justify-between gap-3 p-4 sm:min-h-[205px] sm:p-6">
         <div className="max-w-2xl bg-[#13294B]/92 px-4 py-3 text-white shadow-sm sm:px-5 sm:py-3.5">
           <h1
@@ -75,7 +70,7 @@ export function PageHeader({
 }) {
   return (
     <header className="rise mb-6">
-      <Breadcrumbs items={[{ label: "My Path", href: "/" }, { label: breadcrumb ?? eyebrow }]} />
+      <Breadcrumbs items={[{ label: "My Path", href: "/journey" }, { label: breadcrumb ?? eyebrow }]} />
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#FF552E]">{eyebrow}</p>

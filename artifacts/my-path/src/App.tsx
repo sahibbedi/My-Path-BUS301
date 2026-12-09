@@ -10,6 +10,7 @@ import CommunitiesPage from '@/pages/communities';
 import CommunityDetailPage from '@/pages/community-detail';
 import ConnectionsPage from '@/pages/connections';
 import ProfilePage from '@/pages/profile';
+import WelcomePage from '@/pages/welcome';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } });
@@ -19,7 +20,9 @@ function Router() {
     <AppShell>
       <RoutedErrorBoundary>
         <Switch>
-          <Route path="/" component={JourneyPage} />
+          <Route path="/" component={WelcomePage} />
+          <Route path="/welcome" component={WelcomePage} />
+          <Route path="/journey" component={JourneyPage} />
           <Route path="/communities" component={CommunitiesPage} />
           <Route path="/communities/:slug" component={CommunityDetailPage} />
           <Route path="/connections" component={ConnectionsPage} />

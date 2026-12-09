@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="illini-rule mt-4 w-40" />
       <p className="mt-6 text-lg font-semibold text-secondary">This path doesn't lead anywhere.</p>
       <p className="mt-1 text-sm text-muted-foreground">The page may have moved. Your next steps are still waiting.</p>
-      <Link href="/" className="mt-6 inline-flex h-10 items-center rounded-md bg-primary px-5 text-sm font-semibold text-white" data-testid="link-404-home">Back to Journey</Link>
+      <Link href="/welcome" className="mt-6 inline-flex h-10 items-center rounded-md bg-primary px-5 text-sm font-semibold text-white" data-testid="link-404-home">Back to My Path</Link>
     </div>
   );
 }

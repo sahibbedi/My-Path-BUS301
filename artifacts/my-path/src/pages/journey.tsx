@@ -58,17 +58,15 @@ const FOUR_YEAR_ARC: {
   pillTone: "orange" | "navy";
   bg: string;
   text: string;
-  targetStage: StageKey;
 }[] = [
   {
-    year: "First year",
+    year: "Freshman",
     match: "freshman",
     focus: "Explores interests, clubs, and communities",
     pill: "Pathway Communities",
     pillTone: "orange",
     bg: "bg-[#AFC7DB]/45 border-[#AFC7DB]",
     text: "text-[#13294B]",
-    targetStage: "discover",
   },
   {
     year: "Sophomore",
@@ -78,7 +76,6 @@ const FOUR_YEAR_ARC: {
     pillTone: "navy",
     bg: "bg-[#849BC1]/35 border-[#849BC1]",
     text: "text-[#13294B]",
-    targetStage: "decide",
   },
   {
     year: "Junior",
@@ -88,7 +85,6 @@ const FOUR_YEAR_ARC: {
     pillTone: "navy",
     bg: "bg-[#4B6AA2] border-[#4B6AA2]",
     text: "text-white",
-    targetStage: "engage",
   },
   {
     year: "Senior",
@@ -98,7 +94,6 @@ const FOUR_YEAR_ARC: {
     pillTone: "orange",
     bg: "bg-[#13294B] border-[#13294B]",
     text: "text-white",
-    targetStage: "communicate",
   },
 ];
 
@@ -139,7 +134,7 @@ export default function JourneyPage() {
         }
       />
 
-      <Breadcrumbs items={[{ label: "My Path", href: "/" }, { label: "Journey Navigator" }]} />
+      <Breadcrumbs items={[{ label: "My Path", href: "/welcome" }, { label: "Journey Navigator" }]} />
 
       {/* Official Illinois Blue Metric Tiles */}
       {summary.isLoading ? (
@@ -160,7 +155,7 @@ export default function JourneyPage() {
       )}
 
       {/* Slide 29: Four-Year Continuity Strip showing Navigator + Communities together */}
-      <FourYearStrip classYear={profile?.classYear ?? ""} onSelectStage={setStage} />
+      <FourYearStrip classYear={profile?.classYear ?? ""} />
 
       {/* 3-Column Institutional Layout: Left Stage Navigation | Center Next Steps | Right Context & Alerts */}
       <div className="mt-7 grid gap-8 lg:grid-cols-[230px_1fr_290px]">
@@ -350,7 +345,7 @@ export default function JourneyPage() {
   );
 }
 
-function FourYearStrip({ classYear, onSelectStage }: { classYear: string; onSelectStage: (s: StageKey) => void }) {
+function FourYearStrip({ classYear }: { classYear: string }) {
   const lower = classYear.toLowerCase();
   return (
     <section aria-label="Four-year Illinois continuity" className="border border-[#D2D2D2] bg-white p-4">
@@ -358,18 +353,16 @@ function FourYearStrip({ classYear, onSelectStage }: { classYear: string; onSele
         <p className="font-display text-xs font-bold uppercase tracking-[0.1em] text-[#13294B]">
           Four-Year Continuity · How Navigator &amp; Communities Work Together
         </p>
-        <span className="text-xs text-[#4B6AA2]">Click a year to jump to its focus stage</span>
+        <span className="text-xs text-[#4B6AA2]">A simple view of how support can grow over four years</span>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {FOUR_YEAR_ARC.map((item) => {
           const isCurrent = lower.includes(item.match);
           return (
-            <button
+            <div
               key={item.year}
-              onClick={() => onSelectStage(item.targetStage)}
-              data-testid={`button-year-${item.match}`}
               className={cn(
-                "flex flex-col justify-between border p-3 text-left transition-all hover:opacity-95",
+                "flex min-h-28 flex-col justify-between border p-3 text-left",
                 item.bg,
                 item.text,
                 isCurrent && "ring-2 ring-[#FF552E] ring-offset-1",
@@ -394,7 +387,7 @@ function FourYearStrip({ classYear, onSelectStage }: { classYear: string; onSele
               >
                 {item.pill}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

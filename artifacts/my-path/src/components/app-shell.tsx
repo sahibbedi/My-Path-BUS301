@@ -3,11 +3,12 @@ import { Link, useLocation } from "wouter";
 import { Compass, Users, MessagesSquare, UserCog, Search, CheckCircle2, XCircle, Layers } from "lucide-react";
 import { useGetStudentProfile } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { GiesChat } from "@/components/gies-chat";
 import { stageLabel } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Journey Navigator", short: "Journey", icon: Compass },
+  { href: "/journey", label: "Journey Navigator", short: "Journey", icon: Compass },
   { href: "/communities", label: "Pathway Communities", short: "Communities", icon: Users },
   { href: "/connections", label: "Connections & Advising", short: "Connections", icon: MessagesSquare },
   { href: "/profile", label: "Profile & Privacy", short: "Profile", icon: UserCog },
@@ -77,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Tier 1: University of Illinois Urbana-Champaign wordmark bar */}
       <div className="border-b border-[#DDDEDE] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 md:px-8">
-          <Link href="/" className="flex items-center gap-3" data-testid="link-home">
+          <Link href="/welcome" className="flex items-center gap-3" data-testid="link-home">
             <BlockI className="h-8 w-auto" />
             <span className="font-display text-xs font-bold uppercase tracking-[0.11em] text-[#13294B] sm:text-[13px]">
               University of Illinois Urbana-Champaign
@@ -105,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Tier 2: Office of the Provost unit title + site search */}
       <div className="bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:py-4 md:px-8">
-          <Link href="/" className="group min-w-0 block">
+          <Link href="/welcome" className="group min-w-0 block">
             <p className="font-display truncate text-lg font-extrabold tracking-tight text-[#13294B] group-hover:text-[#FF552E] transition-colors sm:text-2xl">
               My Path <span className="font-normal text-[#849BC1]">|</span>{" "}
               <span className="text-sm font-semibold text-[#1E3877] sm:text-xl">Office of the Provost</span>
@@ -231,6 +232,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <RoadmapDialog open={roadmapOpen} onOpenChange={setRoadmapOpen} />
+      <GiesChat />
     </div>
   );
 }
