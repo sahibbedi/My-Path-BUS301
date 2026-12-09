@@ -236,6 +236,139 @@ export const ListMajorComparisonsResponse = zod.array(ListMajorComparisonsRespon
 
 
 /**
+ * @summary List the student's saved campus experiences
+ */
+export const listExperiencesResponseStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listExperiencesResponseEndDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const ListExperiencesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "category": zod.enum(['course', 'club', 'project', 'work', 'research', 'other']),
+  "organization": zod.string(),
+  "startDate": zod.string().regex(listExperiencesResponseStartDateRegExp).nullable(),
+  "endDate": zod.string().regex(listExperiencesResponseEndDateRegExp).nullable(),
+  "skills": zod.array(zod.string()),
+  "reflection": zod.string(),
+  "includeInStory": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListExperiencesResponse = zod.array(ListExperiencesResponseItem)
+
+
+/**
+ * @summary Save a campus experience
+ */
+export const createExperienceBodyTitleMax = 120;
+
+export const createExperienceBodyOrganizationMax = 120;
+
+export const createExperienceBodyStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createExperienceBodyEndDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createExperienceBodySkillsItemMax = 50;
+
+export const createExperienceBodySkillsMax = 20;
+
+export const createExperienceBodyReflectionMax = 1000;
+
+
+
+export const CreateExperienceBody = zod.object({
+  "title": zod.string().min(1).max(createExperienceBodyTitleMax),
+  "category": zod.enum(['course', 'club', 'project', 'work', 'research', 'other']),
+  "organization": zod.string().max(createExperienceBodyOrganizationMax),
+  "startDate": zod.string().regex(createExperienceBodyStartDateRegExp).nullable(),
+  "endDate": zod.string().regex(createExperienceBodyEndDateRegExp).nullable(),
+  "skills": zod.array(zod.string().max(createExperienceBodySkillsItemMax)).max(createExperienceBodySkillsMax),
+  "reflection": zod.string().max(createExperienceBodyReflectionMax),
+  "includeInStory": zod.boolean()
+})
+
+export const createExperienceResponseStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createExperienceResponseEndDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateExperienceResponse = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "category": zod.enum(['course', 'club', 'project', 'work', 'research', 'other']),
+  "organization": zod.string(),
+  "startDate": zod.string().regex(createExperienceResponseStartDateRegExp).nullable(),
+  "endDate": zod.string().regex(createExperienceResponseEndDateRegExp).nullable(),
+  "skills": zod.array(zod.string()),
+  "reflection": zod.string(),
+  "includeInStory": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Edit a saved campus experience
+ */
+export const UpdateExperienceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateExperienceBodyTitleMax = 120;
+
+export const updateExperienceBodyOrganizationMax = 120;
+
+export const updateExperienceBodyStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateExperienceBodyEndDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateExperienceBodySkillsItemMax = 50;
+
+export const updateExperienceBodySkillsMax = 20;
+
+export const updateExperienceBodyReflectionMax = 1000;
+
+
+
+export const UpdateExperienceBody = zod.object({
+  "title": zod.string().min(1).max(updateExperienceBodyTitleMax).optional(),
+  "category": zod.enum(['course', 'club', 'project', 'work', 'research', 'other']).optional(),
+  "organization": zod.string().max(updateExperienceBodyOrganizationMax).optional(),
+  "startDate": zod.string().regex(updateExperienceBodyStartDateRegExp).nullish(),
+  "endDate": zod.string().regex(updateExperienceBodyEndDateRegExp).nullish(),
+  "skills": zod.array(zod.string().max(updateExperienceBodySkillsItemMax)).max(updateExperienceBodySkillsMax).optional(),
+  "reflection": zod.string().max(updateExperienceBodyReflectionMax).optional(),
+  "includeInStory": zod.boolean().optional()
+})
+
+export const updateExperienceResponseStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateExperienceResponseEndDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateExperienceResponse = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "category": zod.enum(['course', 'club', 'project', 'work', 'research', 'other']),
+  "organization": zod.string(),
+  "startDate": zod.string().regex(updateExperienceResponseStartDateRegExp).nullable(),
+  "endDate": zod.string().regex(updateExperienceResponseEndDateRegExp).nullable(),
+  "skills": zod.array(zod.string()),
+  "reflection": zod.string(),
+  "includeInStory": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Remove a saved campus experience
+ */
+export const DeleteExperienceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteExperienceResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
  * @summary List all 7 Illini Pathway Communities
  */
 export const ListCommunitiesResponseItem = zod.object({

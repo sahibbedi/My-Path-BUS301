@@ -10,6 +10,7 @@ import {
   pathwayResourcesTable,
   connectionRequestsTable,
   advisorNotesTable,
+  experiencesTable,
 } from "@workspace/db";
 import {
   GetStudentProfileResponse,
@@ -46,6 +47,14 @@ import {
   GetAdvisorHandoffResponse,
   CreateAdvisorNoteBody,
   CreateAdvisorNoteResponse,
+  ListExperiencesResponse,
+  CreateExperienceBody,
+  CreateExperienceResponse,
+  UpdateExperienceParams,
+  UpdateExperienceBody,
+  UpdateExperienceResponse,
+  DeleteExperienceParams,
+  DeleteExperienceResponse,
 } from "@workspace/api-zod";
 import { ensureSeedData } from "../lib/seedMyPath";
 
@@ -212,6 +221,97 @@ router.patch("/profile", async (req, res): Promise<void> => {
     .returning();
 
   res.json(UpdateStudentProfileResponse.parse(updated));
+});
+
+router.get("/experiences", async (_req, res): Promise<void> => {
+  const [profile] = await db.select({ id: studentProfilesTable.id }).from(studentProfilesTable).limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Student profile not found" });
+    return;
+  }
+
+  const experiences = await db
+    .select()
+    .from(experiencesTable)
+    .where(eq(experiencesTable.studentProfileId, profile.id))
+    .orderBy(desc(experiencesTable.updatedAt), desc(experiencesTable.id));
+  res.json(ListExperiencesResponse.parse(experiences));
+});
+
+router.post("/experiences", async (req, res): Promise<void> => {
+  const parsed = CreateExperienceBody.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ error: parsed.error.message }, "Invalid experience input");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [profile] = await db.select({ id: studentProfilesTable.id }).from(studentProfilesTable).limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Student profile not found" });
+    return;
+  }
+
+  const [created] = await db
+    .insert(experiencesTable)
+    .values({ ...parsed.data, studentProfileId: profile.id })
+    .returning();
+  res.status(201).json(CreateExperienceResponse.parse(created));
+});
+
+router.patch("/experiences/:id", async (req, res): Promise<void> => {
+  const params = UpdateExperienceParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateExperienceBody.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ error: parsed.error.message }, "Invalid experience update");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [profile] = await db.select({ id: studentProfilesTable.id }).from(studentProfilesTable).limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Student profile not found" });
+    return;
+  }
+
+  const [updated] = await db
+    .update(experiencesTable)
+    .set(parsed.data)
+    .where(and(eq(experiencesTable.id, params.data.id), eq(experiencesTable.studentProfileId, profile.id)))
+    .returning();
+  if (!updated) {
+    res.status(404).json({ error: "Experience not found" });
+    return;
+  }
+  res.json(UpdateExperienceResponse.parse(updated));
+});
+
+router.delete("/experiences/:id", async (req, res): Promise<void> => {
+  const params = DeleteExperienceParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [profile] = await db.select({ id: studentProfilesTable.id }).from(studentProfilesTable).limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Student profile not found" });
+    return;
+  }
+
+  const [deleted] = await db
+    .delete(experiencesTable)
+    .where(and(eq(experiencesTable.id, params.data.id), eq(experiencesTable.studentProfileId, profile.id)))
+    .returning();
+  if (!deleted) {
+    res.status(404).json({ error: "Experience not found" });
+    return;
+  }
+  res.json(DeleteExperienceResponse.parse({ deleted: true }));
 });
 
 router.get("/journey/summary", async (_req, res): Promise<void> => {

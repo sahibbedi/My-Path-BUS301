@@ -19,6 +19,7 @@ import { PageHeader, ErrorState, Initials } from "@/components/common";
 import { STAGES } from "@/lib/meta";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { ExperiencePortfolio } from "@/components/experience-portfolio";
 
 type Draft = Required<StudentProfileUpdate>;
 const toDraft = (p: StudentProfile): Draft => ({
@@ -105,6 +106,9 @@ export default function ProfilePage() {
             ))}
           </div>
         </aside>
+      </div>
+      <div className="mt-6">
+        <ExperiencePortfolio />
       </div>
     </div>
   );

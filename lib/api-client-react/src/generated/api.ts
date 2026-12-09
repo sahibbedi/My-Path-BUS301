@@ -31,6 +31,9 @@ import type {
   ConnectionRequestUpdate,
   DeleteResult,
   ErrorResponse,
+  Experience,
+  ExperienceInput,
+  ExperienceUpdate,
   HealthStatus,
   JourneyStep,
   JourneyStepInput,
@@ -804,6 +807,334 @@ export function useListMajorComparisons<TData = Awaited<ReturnType<typeof listMa
 
 
 
+
+export const getListExperiencesUrl = () => {
+
+
+
+
+  return `/api/experiences`
+}
+
+/**
+ * @summary List the student's saved campus experiences
+ */
+export const listExperiences = async ( options?: Parameters<typeof customFetch>[1]): Promise<Experience[]> => {
+
+  return customFetch<Experience[]>(getListExperiencesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListExperiencesQueryKey = () => {
+    return [
+    `/api/experiences`
+    ] as const;
+    }
+
+
+export const getListExperiencesQueryOptions = <TData = Awaited<ReturnType<typeof listExperiences>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listExperiences>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListExperiencesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listExperiences>>> = ({ signal }) => listExperiences({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listExperiences>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListExperiencesQueryResult = NonNullable<Awaited<ReturnType<typeof listExperiences>>>
+export type ListExperiencesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the student's saved campus experiences
+ */
+
+export function useListExperiences<TData = Awaited<ReturnType<typeof listExperiences>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listExperiences>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListExperiencesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateExperienceUrl = () => {
+
+
+
+
+  return `/api/experiences`
+}
+
+/**
+ * @summary Save a campus experience
+ */
+export const createExperience = async (experienceInput: ExperienceInput, options?: Parameters<typeof customFetch>[1]): Promise<Experience> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Experience>(getCreateExperienceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(experienceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateExperienceMutationKey = () => ['createExperience'] as const;
+
+export const getCreateExperienceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExperience>>, TError,CreateExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createExperience>>, TError,CreateExperienceMutationVariables, TContext> => {
+
+const mutationKey = getCreateExperienceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createExperience>>, CreateExperienceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createExperience(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateExperienceMutationResult = NonNullable<Awaited<ReturnType<typeof createExperience>>>
+    export type CreateExperienceMutationBody = BodyType<ExperienceInput>
+    export type CreateExperienceMutationError = ErrorType<unknown>
+    export type CreateExperienceMutationVariables = {data: BodyType<ExperienceInput>}
+
+    /**
+ * @summary Save a campus experience
+ */
+export const useCreateExperience = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExperience>>, TError,CreateExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createExperience>>,
+        TError,
+        CreateExperienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateExperienceMutationOptions(options));
+    }
+
+export const getUpdateExperienceUrl = (id: number,) => {
+
+
+
+
+  return `/api/experiences/${id}`
+}
+
+/**
+ * @summary Edit a saved campus experience
+ */
+export const updateExperience = async (id: number,
+    experienceUpdate: ExperienceUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Experience> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Experience>(getUpdateExperienceUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(experienceUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateExperienceMutationKey = () => ['updateExperience'] as const;
+
+export const getUpdateExperienceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExperience>>, TError,UpdateExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateExperience>>, TError,UpdateExperienceMutationVariables, TContext> => {
+
+const mutationKey = getUpdateExperienceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateExperience>>, UpdateExperienceMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateExperience(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateExperienceMutationResult = NonNullable<Awaited<ReturnType<typeof updateExperience>>>
+    export type UpdateExperienceMutationBody = BodyType<ExperienceUpdate>
+    export type UpdateExperienceMutationError = ErrorType<ErrorResponse>
+    export type UpdateExperienceMutationVariables = {id: number;data: BodyType<ExperienceUpdate>}
+
+    /**
+ * @summary Edit a saved campus experience
+ */
+export const useUpdateExperience = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExperience>>, TError,UpdateExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateExperience>>,
+        TError,
+        UpdateExperienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateExperienceMutationOptions(options));
+    }
+
+export const getDeleteExperienceUrl = (id: number,) => {
+
+
+
+
+  return `/api/experiences/${id}`
+}
+
+/**
+ * @summary Remove a saved campus experience
+ */
+export const deleteExperience = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<DeleteResult> => {
+
+  return customFetch<DeleteResult>(getDeleteExperienceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteExperienceMutationKey = () => ['deleteExperience'] as const;
+
+export const getDeleteExperienceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExperience>>, TError,DeleteExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteExperience>>, TError,DeleteExperienceMutationVariables, TContext> => {
+
+const mutationKey = getDeleteExperienceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteExperience>>, DeleteExperienceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteExperience(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteExperienceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteExperience>>>
+
+    export type DeleteExperienceMutationError = ErrorType<unknown>
+    export type DeleteExperienceMutationVariables = {id: number}
+
+    /**
+ * @summary Remove a saved campus experience
+ */
+export const useDeleteExperience = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExperience>>, TError,DeleteExperienceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteExperience>>,
+        TError,
+        DeleteExperienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteExperienceMutationOptions(options));
+    }
 
 export const getListCommunitiesUrl = () => {
 

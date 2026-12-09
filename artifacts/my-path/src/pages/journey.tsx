@@ -8,6 +8,7 @@ import {
   useDeleteJourneyStep,
   useListMajorComparisons,
   useGetStudentProfile,
+  useListExperiences,
   useCreateAdvisorNote,
   getListJourneyStepsQueryKey,
   getGetJourneySummaryQueryKey,
@@ -100,6 +101,7 @@ const FOUR_YEAR_ARC: {
 export default function JourneyPage() {
   const summary = useGetJourneySummary();
   const steps = useListJourneySteps();
+  const experiences = useListExperiences();
   const { data: profile } = useGetStudentProfile();
   const [stage, setStage] = useState<StageKey | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -320,6 +322,25 @@ export default function JourneyPage() {
         {/* Right Sidebar: Early-Alert Signals & Advisor Handoff */}
         <aside className="space-y-5">
           <AlertsPanel loading={summary.isLoading} alerts={summary.data?.earlyAlerts ?? []} />
+
+          <div className="border-t-4 border-[#FF552E] bg-white p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-display text-sm font-bold text-[#13294B]">Experience portfolio</p>
+              <span className="rounded bg-[#E8E9EB] px-2 py-0.5 text-xs font-bold tabular-nums text-[#13294B]">
+                {experiences.data?.length ?? 0}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#13294B]/80">
+              Keep campus experiences, skills, dates, and reflections together. You decide what belongs in your shareable story.
+            </p>
+            <Link
+              href="/profile#experiences"
+              data-testid="link-experience-portfolio"
+              className="mt-4 inline-flex w-full items-center justify-center rounded border border-[#13294B] px-4 py-2.5 font-display text-xs font-bold text-[#13294B] transition-colors hover:bg-[#13294B] hover:text-white"
+            >
+              {experiences.data?.length ? "View your experiences" : "Start your experience record"}
+            </Link>
+          </div>
 
           <div className="border-t-4 border-[#13294B] bg-[#E8E9EB]/55 p-5">
             <p className="font-display text-sm font-bold text-[#13294B]">

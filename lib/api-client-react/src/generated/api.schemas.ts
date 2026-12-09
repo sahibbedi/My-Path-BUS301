@@ -239,6 +239,122 @@ export interface JourneyStepUpdate {
   timingLabel?: string;
 }
 
+export type ExperienceCategory = typeof ExperienceCategory[keyof typeof ExperienceCategory];
+
+
+export const ExperienceCategory = {
+  course: 'course',
+  club: 'club',
+  project: 'project',
+  work: 'work',
+  research: 'research',
+  other: 'other',
+} as const;
+
+export interface Experience {
+  id: number;
+  title: string;
+  category: ExperienceCategory;
+  organization: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startDate: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endDate: string | null;
+  skills: string[];
+  reflection: string;
+  includeInStory: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ExperienceInputCategory = typeof ExperienceInputCategory[keyof typeof ExperienceInputCategory];
+
+
+export const ExperienceInputCategory = {
+  course: 'course',
+  club: 'club',
+  project: 'project',
+  work: 'work',
+  research: 'research',
+  other: 'other',
+} as const;
+
+export interface ExperienceInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  category: ExperienceInputCategory;
+  /** @maxLength 120 */
+  organization: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startDate: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endDate: string | null;
+  /**
+     * @maxItems 20
+     * @items.maxLength 50
+     */
+  skills: string[];
+  /** @maxLength 1000 */
+  reflection: string;
+  includeInStory: boolean;
+}
+
+export type ExperienceUpdateCategory = typeof ExperienceUpdateCategory[keyof typeof ExperienceUpdateCategory];
+
+
+export const ExperienceUpdateCategory = {
+  course: 'course',
+  club: 'club',
+  project: 'project',
+  work: 'work',
+  research: 'research',
+  other: 'other',
+} as const;
+
+export interface ExperienceUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title?: string;
+  category?: ExperienceUpdateCategory;
+  /** @maxLength 120 */
+  organization?: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startDate?: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endDate?: string | null;
+  /**
+     * @maxItems 20
+     * @items.maxLength 50
+     */
+  skills?: string[];
+  /** @maxLength 1000 */
+  reflection?: string;
+  includeInStory?: boolean;
+}
+
 export interface MajorComparison {
   id: string;
   majorName: string;

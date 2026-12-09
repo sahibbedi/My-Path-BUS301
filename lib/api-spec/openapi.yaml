@@ -184,6 +184,80 @@ paths:
                 items:
                   $ref: "#/components/schemas/MajorComparison"
 
+  /experiences:
+    get:
+      operationId: listExperiences
+      tags: [profile]
+      summary: List the student's saved campus experiences
+      responses:
+        "200":
+          description: Saved experiences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Experience"
+    post:
+      operationId: createExperience
+      tags: [profile]
+      summary: Save a campus experience
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceInput"
+      responses:
+        "201":
+          description: Saved experience
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+
+  /experiences/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateExperience
+      tags: [profile]
+      summary: Edit a saved campus experience
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceUpdate"
+      responses:
+        "200":
+          description: Updated experience
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+        "404":
+          description: Experience not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteExperience
+      tags: [profile]
+      summary: Remove a saved campus experience
+      responses:
+        "200":
+          description: Deleted experience confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
   /communities:
     get:
       operationId: listCommunities
@@ -696,6 +770,122 @@ components:
           enum: [discover, decide, plan, engage, reflect, communicate]
         timingLabel:
           type: string
+
+    Experience:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+          enum: [course, club, project, work, research, other]
+        organization:
+          type: string
+        startDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        endDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        skills:
+          type: array
+          items:
+            type: string
+        reflection:
+          type: string
+        includeInStory:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - category
+        - organization
+        - startDate
+        - endDate
+        - skills
+        - reflection
+        - includeInStory
+        - createdAt
+        - updatedAt
+
+    ExperienceInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          enum: [course, club, project, work, research, other]
+        organization:
+          type: string
+          maxLength: 120
+        startDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        endDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        skills:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+          maxItems: 20
+        reflection:
+          type: string
+          maxLength: 1000
+        includeInStory:
+          type: boolean
+      required:
+        - title
+        - category
+        - organization
+        - startDate
+        - endDate
+        - skills
+        - reflection
+        - includeInStory
+
+    ExperienceUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          enum: [course, club, project, work, research, other]
+        organization:
+          type: string
+          maxLength: 120
+        startDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        endDate:
+          type: ["string", "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        skills:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+          maxItems: 20
+        reflection:
+          type: string
+          maxLength: 1000
+        includeInStory:
+          type: boolean
 
     MajorComparison:
       type: object

@@ -1,0 +1,1 @@
+- [Calendar date contracts](calendar-date-contracts.md) — preserve YYYY-MM-DD strings between OpenAPI, generated validators, and Drizzle date columns.
