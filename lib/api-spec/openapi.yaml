@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: UIUC My Path API specification for Personalized Journey Navigator and Illini Pathway Communities
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: Student profile, goals, uncertainties, and privacy controls
+  - name: journey
+    description: Personalized Journey Navigator stages, next steps, and major comparisons
+  - name: communities
+    description: Illini Pathway Communities, verified peers/alumni, pathway stories, and related resources
+  - name: connections
+    description: Structured connection requests, advisor referrals, and advising handoff
 paths:
   /healthz:
     get:
@@ -24,6 +32,369 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profile:
+    get:
+      operationId: getStudentProfile
+      tags: [profile]
+      summary: Get student profile and goals
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+    patch:
+      operationId: updateStudentProfile
+      tags: [profile]
+      summary: Update student profile, interests, goals, uncertainties, or privacy settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentProfileUpdate"
+      responses:
+        "200":
+          description: Updated student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+
+  /journey/summary:
+    get:
+      operationId: getJourneySummary
+      tags: [journey]
+      summary: Get Journey Navigator stage breakdown, progress counts, and early alerts
+      responses:
+        "200":
+          description: Journey Navigator summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneySummary"
+
+  /journey/steps:
+    get:
+      operationId: listJourneySteps
+      tags: [journey]
+      summary: List personalized next steps across stages
+      parameters:
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [discover, decide, plan, engage, reflect, communicate]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed, snoozed]
+      responses:
+        "200":
+          description: List of journey steps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JourneyStep"
+    post:
+      operationId: createJourneyStep
+      tags: [journey]
+      summary: Create a personalized next step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyStepInput"
+      responses:
+        "201":
+          description: Created journey step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneyStep"
+
+  /journey/steps/{id}:
+    patch:
+      operationId: updateJourneyStep
+      tags: [journey]
+      summary: Update a journey step status or notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyStepUpdate"
+      responses:
+        "200":
+          description: Updated journey step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneyStep"
+        "404":
+          description: Step not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteJourneyStep
+      tags: [journey]
+      summary: Delete a custom journey step
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted step confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /journey/major-comparisons:
+    get:
+      operationId: listMajorComparisons
+      tags: [journey]
+      summary: List UIUC major requirement comparisons for Decide and Plan stages
+      responses:
+        "200":
+          description: List of major requirement profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MajorComparison"
+
+  /communities:
+    get:
+      operationId: listCommunities
+      tags: [communities]
+      summary: List all 7 Illini Pathway Communities
+      responses:
+        "200":
+          description: List of pathway communities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PathwayCommunity"
+
+  /communities/{slug}:
+    get:
+      operationId: getCommunityDetail
+      tags: [communities]
+      summary: Get full details for a pathway community including verified people, stories, and resources
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Community detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityDetail"
+        "404":
+          description: Community not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /communities/{slug}/membership:
+    patch:
+      operationId: toggleCommunityMembership
+      tags: [communities]
+      summary: Join or leave a pathway community
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityMembershipUpdate"
+      responses:
+        "200":
+          description: Updated community
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathwayCommunity"
+
+  /community-members:
+    get:
+      operationId: listCommunityMembers
+      tags: [communities]
+      summary: Search verified peer, alumni, and advisor profiles across pathways
+      parameters:
+        - name: pathwaySlug
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [peer, alumni, advisor]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching community members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityMember"
+
+  /pathway-resources/{id}/save:
+    patch:
+      operationId: toggleResourceSave
+      tags: [communities]
+      summary: Save or unsave a club, event, course, or opportunity from a pathway community
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceSaveUpdate"
+      responses:
+        "200":
+          description: Updated resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PathwayResource"
+
+  /connections:
+    get:
+      operationId: listConnections
+      tags: [connections]
+      summary: List structured connection requests and advisor referrals
+      responses:
+        "200":
+          description: Connection requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConnectionRequest"
+    post:
+      operationId: createConnection
+      tags: [connections]
+      summary: Create a structured connection request or advisor referral
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectionRequestInput"
+      responses:
+        "201":
+          description: Created connection request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionRequest"
+
+  /connections/{id}:
+    patch:
+      operationId: updateConnection
+      tags: [connections]
+      summary: Update a connection request status or usefulness rating
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectionRequestUpdate"
+      responses:
+        "200":
+          description: Updated connection request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionRequest"
+
+  /advisor-handoff:
+    get:
+      operationId: getAdvisorHandoff
+      tags: [connections]
+      summary: Get advising prep brief combining stage progress, uncertainties, alerts, and saved advisor notes
+      responses:
+        "200":
+          description: Advisor handoff summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorHandoffSummary"
+
+  /advisor-handoff/notes:
+    post:
+      operationId: createAdvisorNote
+      tags: [connections]
+      summary: Add a structured question or topic for an upcoming advising check-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvisorNoteInput"
+      responses:
+        "201":
+          description: Created advisor note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorNote"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +405,670 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+      required:
+        - deleted
+
+    StudentProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        initials:
+          type: string
+        email:
+          type: string
+        classYear:
+          type: string
+        major:
+          type: string
+        secondaryInterest:
+          type: string
+        currentStage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        interests:
+          type: array
+          items:
+            type: string
+        goals:
+          type: array
+          items:
+            type: string
+        uncertainties:
+          type: array
+          items:
+            type: string
+        advisorName:
+          type: string
+        advisorCollege:
+          type: string
+        advisorEmail:
+          type: string
+        privacyShareProgressWithAdvisor:
+          type: boolean
+        privacyShowProfileInCommunities:
+          type: boolean
+        privacyAllowPeerMessages:
+          type: boolean
+      required:
+        - id
+        - name
+        - initials
+        - email
+        - classYear
+        - major
+        - secondaryInterest
+        - currentStage
+        - interests
+        - goals
+        - uncertainties
+        - advisorName
+        - advisorCollege
+        - advisorEmail
+        - privacyShareProgressWithAdvisor
+        - privacyShowProfileInCommunities
+        - privacyAllowPeerMessages
+
+    StudentProfileUpdate:
+      type: object
+      properties:
+        classYear:
+          type: string
+        major:
+          type: string
+        secondaryInterest:
+          type: string
+        currentStage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        interests:
+          type: array
+          items:
+            type: string
+        goals:
+          type: array
+          items:
+            type: string
+        uncertainties:
+          type: array
+          items:
+            type: string
+        privacyShareProgressWithAdvisor:
+          type: boolean
+        privacyShowProfileInCommunities:
+          type: boolean
+        privacyAllowPeerMessages:
+          type: boolean
+
+    StageSummary:
+      type: object
+      properties:
+        stage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        label:
+          type: string
+        question:
+          type: string
+        totalSteps:
+          type: integer
+        completedSteps:
+          type: integer
+        activeSteps:
+          type: integer
+        connectedSystems:
+          type: array
+          items:
+            type: string
+      required:
+        - stage
+        - label
+        - question
+        - totalSteps
+        - completedSteps
+        - activeSteps
+        - connectedSystems
+
+    EarlyAlert:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        source:
+          type: string
+        timing:
+          type: string
+        severity:
+          type: string
+          enum: [info, upcoming, action]
+      required:
+        - id
+        - title
+        - source
+        - timing
+        - severity
+
+    JourneySummary:
+      type: object
+      properties:
+        currentStage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/StageSummary"
+        totalCompleted:
+          type: integer
+        totalActive:
+          type: integer
+        upcomingDeadlinesCount:
+          type: integer
+        connectionsCount:
+          type: integer
+        savedResourcesCount:
+          type: integer
+        earlyAlerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarlyAlert"
+      required:
+        - currentStage
+        - stages
+        - totalCompleted
+        - totalActive
+        - upcomingDeadlinesCount
+        - connectionsCount
+        - savedResourcesCount
+        - earlyAlerts
+
+    JourneyStep:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        stage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        whyFits:
+          type: string
+        timingLabel:
+          type: string
+        deadline:
+          type: ["string", "null"]
+        prerequisites:
+          type: ["string", "null"]
+        connectedSystem:
+          type: string
+        systemActionLabel:
+          type: string
+        status:
+          type: string
+          enum: [active, completed, snoozed]
+        priorityOrder:
+          type: integer
+        category:
+          type: string
+        relatedPathwaySlug:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - id
+        - title
+        - stage
+        - whyFits
+        - timingLabel
+        - deadline
+        - prerequisites
+        - connectedSystem
+        - systemActionLabel
+        - status
+        - priorityOrder
+        - category
+        - relatedPathwaySlug
+        - notes
+
+    JourneyStepInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        stage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        whyFits:
+          type: string
+          minLength: 1
+        timingLabel:
+          type: string
+        deadline:
+          type: ["string", "null"]
+        prerequisites:
+          type: ["string", "null"]
+        connectedSystem:
+          type: string
+        systemActionLabel:
+          type: string
+        category:
+          type: string
+        relatedPathwaySlug:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - title
+        - stage
+        - whyFits
+        - timingLabel
+        - connectedSystem
+
+    JourneyStepUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, completed, snoozed]
+        notes:
+          type: ["string", "null"]
+        stage:
+          type: string
+          enum: [discover, decide, plan, engage, reflect, communicate]
+        timingLabel:
+          type: string
+
+    MajorComparison:
+      type: object
+      properties:
+        id:
+          type: string
+        majorName:
+          type: string
+        college:
+          type: string
+        totalCredits:
+          type: integer
+        completedOverlapCredits:
+          type: integer
+        remainingCoreCourses:
+          type: array
+          items:
+            type: string
+        keyPrerequisites:
+          type: array
+          items:
+            type: string
+        typicalOutcomes:
+          type: array
+          items:
+            type: string
+        degreeAuditFitNote:
+          type: string
+        relatedPathwaySlug:
+          type: string
+      required:
+        - id
+        - majorName
+        - college
+        - totalCredits
+        - completedOverlapCredits
+        - remainingCoreCourses
+        - keyPrerequisites
+        - typicalOutcomes
+        - degreeAuditFitNote
+        - relatedPathwaySlug
+
+    PathwayCommunity:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        tagline:
+          type: string
+        description:
+          type: string
+        memberCount:
+          type: integer
+        alumniCount:
+          type: integer
+        activeEventsCount:
+          type: integer
+        featuredMajors:
+          type: array
+          items:
+            type: string
+        isJoined:
+          type: boolean
+      required:
+        - slug
+        - name
+        - tagline
+        - description
+        - memberCount
+        - alumniCount
+        - activeEventsCount
+        - featuredMajors
+        - isJoined
+
+    CommunityMembershipUpdate:
+      type: object
+      properties:
+        isJoined:
+          type: boolean
+      required:
+        - isJoined
+
+    CommunityMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        initials:
+          type: string
+        role:
+          type: string
+          enum: [peer, alumni, advisor]
+        headline:
+          type: string
+        major:
+          type: string
+        organization:
+          type: string
+        location:
+          type: string
+        classYear:
+          type: string
+        pathwaySlug:
+          type: string
+        bio:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+        verified:
+          type: boolean
+        responseTime:
+          type: string
+      required:
+        - id
+        - name
+        - initials
+        - role
+        - headline
+        - major
+        - organization
+        - location
+        - classYear
+        - pathwaySlug
+        - bio
+        - topics
+        - verified
+        - responseTime
+
+    PathwayStory:
+      type: object
+      properties:
+        id:
+          type: integer
+        pathwaySlug:
+          type: string
+        authorName:
+          type: string
+        authorRole:
+          type: string
+        authorPath:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        keyTakeaway:
+          type: string
+        stageHighlight:
+          type: string
+      required:
+        - id
+        - pathwaySlug
+        - authorName
+        - authorRole
+        - authorPath
+        - title
+        - summary
+        - keyTakeaway
+        - stageHighlight
+
+    PathwayResource:
+      type: object
+      properties:
+        id:
+          type: integer
+        pathwaySlug:
+          type: string
+        resourceType:
+          type: string
+          enum: [club, event, course, opportunity]
+        title:
+          type: string
+        subtitle:
+          type: string
+        sourceSystem:
+          type: string
+        timing:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isSaved:
+          type: boolean
+      required:
+        - id
+        - pathwaySlug
+        - resourceType
+        - title
+        - subtitle
+        - sourceSystem
+        - timing
+        - tags
+        - isSaved
+
+    ResourceSaveUpdate:
+      type: object
+      properties:
+        isSaved:
+          type: boolean
+      required:
+        - isSaved
+
+    CommunityDetail:
+      type: object
+      properties:
+        community:
+          $ref: "#/components/schemas/PathwayCommunity"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityMember"
+        stories:
+          type: array
+          items:
+            $ref: "#/components/schemas/PathwayStory"
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/PathwayResource"
+      required:
+        - community
+        - members
+        - stories
+        - resources
+
+    ConnectionRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        memberHeadline:
+          type: string
+        memberRole:
+          type: string
+        pathwaySlug:
+          type: string
+        requestType:
+          type: string
+          enum: [question, coffee_chat, major_shadow, advisor_referral]
+        topic:
+          type: string
+        message:
+          type: string
+        shareProfileSummary:
+          type: boolean
+        requestAdvisorCc:
+          type: boolean
+        status:
+          type: string
+          enum: [sent, replied, scheduled]
+        helpfulRating:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - memberId
+        - memberName
+        - memberHeadline
+        - memberRole
+        - pathwaySlug
+        - requestType
+        - topic
+        - message
+        - shareProfileSummary
+        - requestAdvisorCc
+        - status
+        - helpfulRating
+        - createdAt
+
+    ConnectionRequestInput:
+      type: object
+      properties:
+        memberId:
+          type: integer
+        requestType:
+          type: string
+          enum: [question, coffee_chat, major_shadow, advisor_referral]
+        topic:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+        shareProfileSummary:
+          type: boolean
+        requestAdvisorCc:
+          type: boolean
+      required:
+        - memberId
+        - requestType
+        - topic
+        - message
+
+    ConnectionRequestUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [sent, replied, scheduled]
+        helpfulRating:
+          type: ["integer", "null"]
+
+    AdvisorNote:
+      type: object
+      properties:
+        id:
+          type: integer
+        topic:
+          type: string
+        details:
+          type: string
+        linkedStage:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - topic
+        - details
+        - linkedStage
+        - createdAt
+
+    AdvisorNoteInput:
+      type: object
+      properties:
+        topic:
+          type: string
+          minLength: 1
+        details:
+          type: string
+          minLength: 1
+        linkedStage:
+          type: string
+      required:
+        - topic
+        - details
+        - linkedStage
+
+    AdvisorHandoffSummary:
+      type: object
+      properties:
+        profile:
+          $ref: "#/components/schemas/StudentProfile"
+        activeStepCount:
+          type: integer
+        completedStepCount:
+          type: integer
+        recentConnectionsCount:
+          type: integer
+        earlyAlerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarlyAlert"
+        notes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvisorNote"
+      required:
+        - profile
+        - activeStepCount
+        - completedStepCount
+        - recentConnectionsCount
+        - earlyAlerts
+        - notes

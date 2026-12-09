@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "My Path — UIUC Student Navigation & Pathway Communities"
+description = "A full-service UIUC My Path web application demonstrating the Personalized Journey Navigator (six-stage next-step guidance linked to UIUC systems) and Illini Pathway Communities (verified peer and alumni networks, pathway stories, structured connection requests, and related clubs, courses, and opportunities)."
+version = "1.0.0"
+id = "artifacts/my-path"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21695
+
+[services.development]
+run = "pnpm --filter @workspace/my-path run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/my-path", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/my-path/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21695"
+BASE_PATH = "/"
