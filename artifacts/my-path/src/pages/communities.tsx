@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useEffect, useState } from "react";
+import { Link, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListCommunities,
@@ -61,10 +61,16 @@ function CommunityTile({ c }: { c: PathwayCommunity }) {
 
 export default function CommunitiesPage() {
   const list = useListCommunities();
+  const searchStr = useSearch();
   const [pathway, setPathway] = useState("all");
   const [role, setRole] = useState("all");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(() => new URLSearchParams(searchStr).get("q") ?? "");
   const [connectTo, setConnectTo] = useState<CommunityMember | null>(null);
+
+  useEffect(() => {
+    const paramQ = new URLSearchParams(searchStr).get("q");
+    if (paramQ !== null) setQ(paramQ);
+  }, [searchStr]);
   const params: ListCommunityMembersParams = {
     ...(pathway !== "all" ? { pathwaySlug: pathway } : {}),
     ...(role !== "all" ? { role: role as ListCommunityMembersRole } : {}),
