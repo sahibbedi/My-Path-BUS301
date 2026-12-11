@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ExMCIOEdVQy05AUzLoB7f"
+uri = "file://deliverables/My_Path_Executive_Summary.pdf"
+type = "pdf"
+title = "My Path Executive Summary (PDF)"
+description = "2-page client-ready BUS 301 Executive Summary and deduplicated handoff guide for the UIUC Office of the Provost."
+logical_id = "c3e5c816-68f2-47e6-872f-37659a36c8b9"
+content_hash = "sha256:f6ec7388489b14b5a45cd3915f11555ab0c79928216325da5c0aeea69233b33b"
+size = 105150
+mtime_ms = 1796959044530
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:1e609812-eea7-4c91-a7e0-c8db2ba54deb/c3e5c816-68f2-47e6-872f-37659a36c8b9/b495a5e4-3549-46fb-b2cb-e1024ee4df94"
+storage_version_token = "1796959083559849"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "EMdKjIxu-vbfmsJEGbiXM"
+uri = "file://deliverables/My_Path_Executive_Summary.docx"
+type = "word_document"
+title = "My Path Executive Summary (Editable DOCX)"
+description = "Editable Word version of the 2-page My Path Executive Summary with fill-in fields for final URLs and contact details."
+logical_id = "95cab299-139c-4067-886e-e0011ed4dcf5"
+content_hash = "sha256:e0843db4348707965b401acef2a010350533bef3c5655aaf8b246370aae5955a"
+size = 43452
+mtime_ms = 1796959040834
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:1e609812-eea7-4c91-a7e0-c8db2ba54deb/95cab299-139c-4067-886e-e0011ed4dcf5/c1657f88-2c79-4879-9b08-3ac936b07628"
+storage_version_token = "1796959083949113"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
